@@ -1,40 +1,74 @@
-import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect } from 'react';
+import API from '../services/api';
+import TransactionForm from './TransactionForm';
+import TransactionList from './TransactionList';
+import { Line, Pie } from 'react-chartjs-2';
+import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement } from 'chart.js';
 
-function Dashboard() {
-  const navigate = useNavigate();
+ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement);
 
-  const storedUser = localStorage.getItem("user");
-  let user = null;
+const Dashboard = () => {
+  const [transactions, setTransactions] = useState([]);
+  const [summary, setSummary] = useState({ income: 0, expense: 0, balance: 0 });
 
+const fetchTransactions = async () => {
   try {
-    user = storedUser ? JSON.parse(storedUser) : null;
-  } catch (error) {
-    user = null;
+    const res = await API.get('/transactions');
+    setTransactions(res.data);
+    calculateSummary(res.data);
+  } catch (err) {
+    console.error("❌ Error fetching transactions:", err.response?.data || err.message);
   }
+};
 
-  useEffect(() => {
-    console.log("User from localStorage:", user);
-    if (!user) {
-      navigate("/"); // 👈 go back to login if no user
-    }
-  }, [user, navigate]);
 
-  if (!user) return <p>Redirecting...</p>;
-
-  const logout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/"); // 👈 back to login after logout
+  const calculateSummary = (transactions) => {
+    const income = transactions.filter(tx => tx.type === 'income').reduce((acc, tx) => acc + tx.amount, 0);
+    const expense = transactions.filter(tx => tx.type === 'expense').reduce((acc, tx) => acc + tx.amount, 0);
+    setSummary({ income, expense, balance: income - expense });
   };
+
+  useEffect(() => { fetchTransactions(); }, []);
+
+  // Charts
+  const months = [...Array(12).keys()].map(m => new Date(0, m).toLocaleString('default', { month: 'short' }));
+  const monthlyData = months.map((_, i) => {
+    const monthTransactions = transactions.filter(tx => new Date(tx.date).getMonth() === i);
+    return monthTransactions.reduce((acc, tx) => tx.type === 'income' ? acc + tx.amount : acc - tx.amount, 0);
+  });
+
+  const categoryData = {};
+  transactions.forEach(tx => categoryData[tx.category] = (categoryData[tx.category] || 0) + tx.amount);
 
   return (
     <div>
-      <h1>Welcome, {user.name} 🎉</h1>
-      <p>Email: {user.email}</p>
-      <button onClick={logout}>Logout</button>
+      <h2>Dashboard</h2>
+      <div>
+        <div>Income: ₹{summary.income}</div>
+        <div>Expense: ₹{summary.expense}</div>
+        <div>Balance: ₹{summary.balance}</div>
+      </div>
+
+      <TransactionForm fetchTransactions={fetchTransactions} />
+      <TransactionList transactions={transactions} fetchTransactions={fetchTransactions} />
+
+      <div style={{ width: '500px', marginTop: '30px' }}>
+        <h3>Monthly Trend</h3>
+        <Line data={{
+          labels: months,
+          datasets: [{ label: 'Monthly Balance', data: monthlyData, borderColor: 'blue', backgroundColor: 'lightblue', tension: 0.3 }]
+        }} />
+      </div>
+
+      <div style={{ width: '500px', marginTop: '30px' }}>
+        <h3>Category-wise Spending</h3>
+        <Pie data={{
+          labels: Object.keys(categoryData),
+          datasets: [{ label: 'Amount', data: Object.values(categoryData), backgroundColor: ['red','blue','green','orange','purple'] }]
+        }} />
+      </div>
     </div>
   );
-}
+};
 
 export default Dashboard;
