@@ -1,16 +1,27 @@
-import React from "react";
-import "./Navbar.css";
+const Navbar = ({ darkMode, setDarkMode, onLogout }) => {
+  const user = JSON.parse(localStorage.getItem("user"));
 
-function Navbar({ onLogout }) {
   return (
     <nav className="navbar">
-      <div className="navbar-logo">💰 Finance Tracker</div>
-      <div className="navbar-actions">
-        <button className="nav-btn">🌙 Dark Mode</button>
-        <button className="nav-btn logout" onClick={onLogout}>🚪 Logout</button>
+      <div className="navbar-left">
+        <span className="logo">💰 Finance Tracker</span>
+      </div>
+      <div className="navbar-right">
+        {user && (
+          <span className="user-info">
+            👤 {user.name} ({user.email})
+          </span>
+        )}
+        <button
+          className="nav-btn dark-btn"
+          onClick={() => setDarkMode(!darkMode)}
+        >
+          {darkMode ? "☀ Light" : "🌙 Dark"}
+        </button>
+        <button className="nav-btn logout-btn" onClick={onLogout}>
+          Logout
+        </button>
       </div>
     </nav>
   );
-}
-
-export default Navbar;
+};
