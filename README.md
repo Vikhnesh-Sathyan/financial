@@ -26,7 +26,7 @@ Database: MongoDB
 
 ⚡ Setup & Run
 # Clone repo
-git clone https://github.com/vikhnesh-sathyan/finance-tracker.git
+git clone https://github.com/Vikhnesh-Sathyan/financial
 cd finance-tracker
 
 # Install backend
