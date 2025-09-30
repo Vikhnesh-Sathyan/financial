@@ -24,18 +24,18 @@ router.get("/", async (req, res) => {
 });
 
 // Update transaction
-router.put("/:id", async (req, res) => {
-  try {
-    const transaction = await Transaction.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
-    res.json(transaction);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
+// router.put("/:id", async (req, res) => {
+//   try {
+//     const transaction = await Transaction.findByIdAndUpdate(
+//       req.params.id,
+//       req.body,
+//       { new: true }
+//     );
+//     res.json(transaction);
+//   } catch (err) {
+//     res.status(400).json({ error: err.message });
+//   }
+// });
 
 // Delete transaction
 router.delete("/:id", async (req, res) => {

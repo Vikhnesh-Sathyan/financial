@@ -73,39 +73,34 @@ const TransactionList = ({ transactions, fetchTransactions }) => {
   return (
     <div>
       {/* 🔍 Filters & Actions */}
-      <div style={{ marginBottom: "1rem" }}>
-        <select value={month} onChange={(e) => setMonth(e.target.value)}>
-          <option value="">All Months</option>
-          {Array.from({ length: 12 }).map((_, i) => (
-            <option key={i} value={i}>
-              {new Date(0, i).toLocaleString("default", { month: "long" })}
-            </option>
-          ))}
-        </select>
+     <div className="filter-bar">
+  <select value={month} onChange={(e) => setMonth(e.target.value)}>
+    <option value="">All Months</option>
+    {Array.from({ length: 12 }).map((_, i) => (
+      <option key={i} value={i}>
+        {new Date(0, i).toLocaleString("default", { month: "long" })}
+      </option>
+    ))}
+  </select>
 
-        <input
-          type="number"
-          placeholder="Year"
-          value={year}
-          onChange={(e) => setYear(e.target.value)}
-          style={{ marginLeft: "10px" }}
-        />
+  <input
+    type="number"
+    placeholder="Year"
+    value={year}
+    onChange={(e) => setYear(e.target.value)}
+  />
 
-        <input
-          type="text"
-          placeholder="Search by Category"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{ marginLeft: "10px" }}
-        />
+  <input
+    type="text"
+    placeholder="Search by Category"
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+  />
 
-        <button onClick={exportToCSV} style={{ marginLeft: "10px" }}>
-          Export CSV
-        </button>
-        <button onClick={exportToPDF} style={{ marginLeft: "10px" }}>
-          Export PDF
-        </button>
-      </div>
+  <button onClick={exportToCSV}>Export CSV</button>
+  <button onClick={exportToPDF}>Export PDF</button>
+</div>
+
 
       {/* ✅ Transactions Table */}
       <table className="transaction-table">

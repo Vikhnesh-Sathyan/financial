@@ -24,10 +24,10 @@ function Sidebar({ page, setPage }) {
           📈 Reports
         </li>
         <li
-          className={page === "settings" ? "active" : ""}
-          onClick={() => setPage("settings")}
+          className={page === "analytics" ? "active" : ""}
+          onClick={() => setPage("analytics")}
         >
-          ⚙️ Settings
+        📊 Analytics
         </li>
        <li 
   className={page === "profile" ? "active" : ""} 

@@ -5,6 +5,8 @@ import cors from "cors";
 
 import userRoutes from "./routes/userRoutes.js";
 import transactionRoutes from "./routes/TransactionRoutes.js";
+import budgetRoutes from "./routes/budgetRoutes.js";
+
 
 dotenv.config();
 
@@ -25,6 +27,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/users", userRoutes);
 app.use("/api/transactions", transactionRoutes);
+app.use("/api/budgets", budgetRoutes);
+
 
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));

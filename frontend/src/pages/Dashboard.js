@@ -3,6 +3,10 @@ import API from "../services/api";
 import TransactionForm from "./TransactionForm";
 import TransactionList from "./TransactionList";
 import { Line, Pie } from "react-chartjs-2";
+import Analytics from "../pages/Analytics";
+import BudgetGoals from "./Budgetgoals";
+
+
 import {
   Chart as ChartJS,
   ArcElement,
@@ -15,7 +19,15 @@ import {
 } from "chart.js";
 import "./Dashboard.css";
 
-ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement);
+ChartJS.register(
+  ArcElement,
+  Tooltip,
+  Legend,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement
+);
 
 const Navbar = ({ darkMode, setDarkMode, onLogout }) => (
   <nav className="navbar">
@@ -23,10 +35,15 @@ const Navbar = ({ darkMode, setDarkMode, onLogout }) => (
       <span className="logo">💰 Finance Tracker</span>
     </div>
     <div className="navbar-right">
-      <button className="nav-btn dark-btn" onClick={() => setDarkMode(!darkMode)}>
+      <button
+        className="nav-btn dark-btn"
+        onClick={() => setDarkMode(!darkMode)}
+      >
         {darkMode ? "☀ Light" : "🌙 Dark"}
       </button>
-      <button className="nav-btn logout-btn" onClick={onLogout}>Logout</button>
+      <button className="nav-btn logout-btn" onClick={onLogout}>
+        Logout
+      </button>
     </div>
   </nav>
 );
@@ -34,15 +51,39 @@ const Navbar = ({ darkMode, setDarkMode, onLogout }) => (
 const Sidebar = ({ page, setPage }) => (
   <aside className="sidebar">
     <ul>
-      <li className={page === "dashboard" ? "active" : ""} onClick={() => setPage("dashboard")}>📊 Dashboard</li>
-      <li className={page === "transactions" ? "active" : ""} onClick={() => setPage("transactions")}>💵 Transactions</li>
-      <li className={page === "reports" ? "active" : ""} onClick={() => setPage("reports")}>📈 Reports</li>
-      <li className={page === "settings" ? "active" : ""} onClick={() => setPage("settings")}>⚙️ Settings</li>
-      <li className={page === "profile" ? "active" : ""} onClick={() => setPage("profile")}>👤 Profile</li>
+      <li
+        className={page === "dashboard" ? "active" : ""}
+        onClick={() => setPage("dashboard")}
+      >
+        📊 Dashboard
+      </li>
+      <li
+        className={page === "transactions" ? "active" : ""}
+        onClick={() => setPage("transactions")}
+      >
+        💵 Transactions
+      </li>
+      <li
+        className={page === "reports" ? "active" : ""}
+        onClick={() => setPage("reports")}
+      >
+        📈 Reports
+      </li>
+      <li
+        className={page === "analytics" ? "active" : ""}
+        onClick={() => setPage("analytics")}
+      >
+        📊 Analytics
+      </li>
+      <li
+        className={page === "profile" ? "active" : ""}
+        onClick={() => setPage("profile")}
+      >
+        👤 Profile
+      </li>
     </ul>
   </aside>
 );
-
 
 const Dashboard = () => {
   const [transactions, setTransactions] = useState([]);
@@ -56,13 +97,20 @@ const Dashboard = () => {
       setTransactions(res.data || []);
       calculateSummary(res.data || []);
     } catch (err) {
-      console.error("Error fetching transactions:", err.response?.data || err.message);
+      console.error(
+        "Error fetching transactions:",
+        err.response?.data || err.message
+      );
     }
   };
 
   const calculateSummary = (txs) => {
-    const income = txs.filter((t) => t.type === "income").reduce((a, t) => a + Number(t.amount), 0);
-    const expense = txs.filter((t) => t.type === "expense").reduce((a, t) => a + Number(t.amount), 0);
+    const income = txs
+      .filter((t) => t.type === "income")
+      .reduce((a, t) => a + Number(t.amount), 0);
+    const expense = txs
+      .filter((t) => t.type === "expense")
+      .reduce((a, t) => a + Number(t.amount), 0);
     setSummary({ income, expense, balance: income - expense });
   };
 
@@ -70,11 +118,20 @@ const Dashboard = () => {
     fetchTransactions();
   }, []);
 
-  // Charts
-  const months = [...Array(12).keys()].map((m) => new Date(0, m).toLocaleString("default", { month: "short" }));
+  // 📊 Charts
+  const months = [...Array(12).keys()].map((m) =>
+    new Date(0, m).toLocaleString("default", { month: "short" })
+  );
+
   const monthlyData = months.map((_, i) => {
-    const monthTransactions = transactions.filter((tx) => new Date(tx.date).getMonth() === i);
-    return monthTransactions.reduce((acc, tx) => (tx.type === "income" ? acc + Number(tx.amount) : acc - Number(tx.amount)), 0);
+    const monthTransactions = transactions.filter(
+      (tx) => new Date(tx.date).getMonth() === i
+    );
+    return monthTransactions.reduce(
+      (acc, tx) =>
+        tx.type === "income" ? acc + Number(tx.amount) : acc - Number(tx.amount),
+      0
+    );
   });
 
   const categoryData = {};
@@ -84,27 +141,35 @@ const Dashboard = () => {
   });
 
   const handleLogout = () => {
-    // clear localStorage (if you used it) and notify user / redirect
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    // simple page reload or navigate to login (you may have react-router)
     window.location.href = "/";
   };
 
   return (
     <div className={`app-shell ${darkMode ? "dark" : ""}`}>
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} onLogout={handleLogout} />
+      <Navbar
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+        onLogout={handleLogout}
+      />
 
       <Sidebar page={page} setPage={setPage} />
 
       <main className="main-content">
         {page === "profile" && (
           <div className="page-placeholder">
-             <h2>👤 Profile</h2>
-           <p><strong>Name:</strong> {JSON.parse(localStorage.getItem("user"))?.name}</p>
-           <p><strong>Email:</strong> {JSON.parse(localStorage.getItem("user"))?.email}</p>
-  </div>
-)}
+            <h2>👤 Profile</h2>
+            <p>
+              <strong>Name:</strong>{" "}
+              {JSON.parse(localStorage.getItem("user"))?.name}
+            </p>
+            <p>
+              <strong>Email:</strong>{" "}
+              {JSON.parse(localStorage.getItem("user"))?.email}
+            </p>
+          </div>
+        )}
 
         {page === "dashboard" && (
           <div className="dashboard-content">
@@ -120,25 +185,52 @@ const Dashboard = () => {
             {/* Transactions */}
             <div className="transaction-section">
               <TransactionForm fetchTransactions={fetchTransactions} />
-              <TransactionList transactions={transactions} fetchTransactions={fetchTransactions} />
+              <TransactionList
+                transactions={transactions}
+                fetchTransactions={fetchTransactions}
+              />
             </div>
 
             {/* Charts */}
             <div className="charts">
               <div className="chart-box">
                 <h3>📈 Monthly Trend</h3>
-                <Line data={{
-                  labels: months,
-                  datasets: [{ label: 'Monthly Balance', data: monthlyData, borderColor: '#2b6cb0', backgroundColor: 'rgba(59,130,246,0.12)', tension: 0.3 }]
-                }} />
+                <Line
+                  data={{
+                    labels: months,
+                    datasets: [
+                      {
+                        label: "Monthly Balance",
+                        data: monthlyData,
+                        borderColor: "#2b6cb0",
+                        backgroundColor: "rgba(59,130,246,0.12)",
+                        tension: 0.3,
+                      },
+                    ],
+                  }}
+                />
               </div>
 
               <div className="chart-box">
                 <h3>🛒 Category-wise Spending</h3>
-                <Pie data={{
-                  labels: Object.keys(categoryData),
-                  datasets: [{ label: 'Amount', data: Object.values(categoryData), backgroundColor: ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'] }]
-                }} />
+                <Pie
+                  data={{
+                    labels: Object.keys(categoryData),
+                    datasets: [
+                      {
+                        label: "Amount",
+                        data: Object.values(categoryData),
+                        backgroundColor: [
+                          "#ef4444",
+                          "#3b82f6",
+                          "#10b981",
+                          "#f59e0b",
+                          "#8b5cf6",
+                        ],
+                      },
+                    ],
+                  }}
+                />
               </div>
             </div>
           </div>
@@ -148,7 +240,10 @@ const Dashboard = () => {
           <div className="page-placeholder">
             <h2>💵 Transactions</h2>
             <TransactionForm fetchTransactions={fetchTransactions} />
-            <TransactionList transactions={transactions} fetchTransactions={fetchTransactions} />
+            <TransactionList
+              transactions={transactions}
+              fetchTransactions={fetchTransactions}
+            />
           </div>
         )}
 
@@ -159,12 +254,15 @@ const Dashboard = () => {
           </div>
         )}
 
-        {page === "settings" && (
-          <div className="page-placeholder">
-            <h2>⚙️ Settings</h2>
-            <p>Profile, preferences and app settings.</p>
-          </div>
-        )}
+       {page === "analytics" && (
+       <>
+    <Analytics transactions={transactions} summary={summary} />
+    <BudgetGoals
+      userId={JSON.parse(localStorage.getItem("user"))?._id}
+      transactions={transactions}
+       />
+      </>
+      )}
       </main>
     </div>
   );
